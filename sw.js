@@ -1,5 +1,5 @@
 // Changer VERSION à chaque publication qui modifie la liste des fichiers.
-const VERSION = 'squadra-3';
+const VERSION = 'squadra-4';
 const FILES = ['./', 'style.css', 'app.js', 'manifest.webmanifest', 'fonts/gabarito.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

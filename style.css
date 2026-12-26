@@ -69,13 +69,16 @@ h1 { font-size: 36px; line-height: 1.1; font-weight: 800; letter-spacing: -.025e
 .remove { background: var(--sky); }
 
 .empty {
-  position: absolute; left: 0; right: 0; top: 30%;
+  /* Toujours entre le champ et le panneau (ou le clavier) : mesures posées par measure() */
+  position: absolute; left: 0; right: 0; top: var(--top, 30%); height: var(--area, auto);
+  display: grid; align-content: safe center; overflow: hidden;
   padding: 0 44px; text-align: center; text-wrap: balance;
   font-size: 19px; color: var(--ink-soft);
   transition: opacity 200ms ease;
 }
 .empty p + p { margin-top: 14px; font-size: 16px; }
 .empty.off { opacity: 0; }
+.kb #install { display: none; }
 
 /* ---------- Réglages ---------- */
 .panel {

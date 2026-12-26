@@ -95,6 +95,8 @@ function measure() {
     top: f.offsetTop + f.offsetHeight + 8,
     floor: kb ? app.clientHeight - 8 : $('panel').offsetTop - 6,
   };
+  app.style.setProperty('--top', bounds.top + 'px');
+  app.style.setProperty('--area', Math.max(0, bounds.floor - bounds.top) + 'px');
   app.style.setProperty('--toast', (app.dataset.screen === 'setup' ? bounds.h - bounds.floor + 12 : 96) + 'px');
   resize(); wake();
 }
