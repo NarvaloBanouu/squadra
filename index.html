@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Squadra</title>
+<meta name="description" content="Des équipes tirées au sort, en un geste.">
+<meta name="theme-color" content="#E6EEFF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squadra">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="setup">
+
+  <main id="setup" class="screen">
+    <header class="top">
+      <h1>Squadra</h1>
+      <p id="count" class="count"></p>
+      <button id="clear" class="text-btn" type="button">Vider</button>
+    </header>
+
+    <form id="form" class="field" autocomplete="off">
+      <input id="name" type="text" maxlength="24" placeholder="Nom du joueur" aria-label="Nom du joueur"
+             autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
+      <button id="remove" class="remove" type="button" hidden>Retirer</button>
+      <button id="submit" class="add" type="submit">Ajouter</button>
+    </form>
+
+    <div id="empty" class="empty">
+      <p>Ajoute les joueurs un par un, ou colle une liste&nbsp;entière.</p>
+      <p id="install" hidden>Pour installer l'app&nbsp;: bouton Partager, puis «&nbsp;Sur l'écran d'accueil&nbsp;».</p>
+    </div>
+
+    <section id="panel" class="panel" aria-label="Réglages du tirage">
+      <div class="row">
+        <span class="label" id="teams-label">Équipes</span>
+        <div class="stepper" role="group" aria-labelledby="teams-label">
+          <button id="minus" type="button" aria-label="Une équipe de moins">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <output id="teams" aria-live="polite">2</output>
+          <button id="plus" type="button" aria-label="Une équipe de plus">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+          </button>
+        </div>
+      </div>
+      <fieldset class="row">
+        <legend class="sr">Joueurs en trop</legend>
+        <span class="label" aria-hidden="true">Joueurs en trop</span>
+        <div class="segment">
+          <label><input type="radio" name="extra" value="spread"><span>Répartis</span></label>
+          <label><input type="radio" name="extra" value="apart"><span>À part</span></label>
+        </div>
+      </fieldset>
+      <p id="summary" class="summary" aria-live="polite"></p>
+      <button id="go" class="primary" type="button">Faire les équipes</button>
+    </section>
+  </main>
+
+  <main id="result" class="screen" inert>
+    <header class="top"><h1 id="result-title">Les équipes</h1></header>
+    <div id="cards" class="cards"></div>
+    <div class="bar">
+      <p id="skip" class="bar-skip">Touche l'écran pour accélérer</p>
+      <div class="bar-actions">
+        <button id="back" class="secondary" type="button">Joueurs</button>
+        <button id="again" class="primary" type="button">Refaire le tirage</button>
+      </div>
+      <div class="bar-move">
+        <p id="move-hint"></p>
+        <button id="cancel" class="secondary" type="button">Annuler</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="balls" class="balls"></div>
+
+  <div id="toast" class="toast" role="status">
+    <span id="toast-text"></span>
+    <button id="undo" type="button">Annuler</button>
+  </div>
+  <p id="live" class="sr" aria-live="polite"></p>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
