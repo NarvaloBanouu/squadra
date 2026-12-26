@@ -448,6 +448,7 @@ const teamOf = id => state.result.findIndex(t => t.ids.includes(id));
 function pick(id) {
   picked = id;
   app.classList.toggle('picking', id !== null);
+  if (!state.result) return; // revenu aux joueurs : les anciennes cartes ne correspondent plus à rien
   const own = id === null ? -1 : teamOf(id);
   for (const chip of cards.querySelectorAll('.chip')) chip.classList.toggle('sel', +chip.dataset.id === id);
   for (const card of cards.children) {
@@ -488,7 +489,7 @@ function swap(a, b) {
 }
 
 cards.addEventListener('click', e => {
-  if (draw || dragged) { dragged = false; return; }
+  if (dragged || app.classList.contains('drawing')) { dragged = false; return; }
   const chip = e.target.closest('.chip'), card = e.target.closest('.card');
   if (chip) {
     const id = +chip.dataset.id;
