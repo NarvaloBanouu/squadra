@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const app = $('app'), layer = $('balls'), cards = $('cards'), input = $('name');
 const KEY = 'squadra:v1';
-const MAX_PLAYERS = 60, MAX_TEAMS = 12, APART = 12;
+const MAX_PLAYERS = 60, MAX_TEAMS = 12;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 const W = '#fff', I = '#17153B';
@@ -12,13 +12,14 @@ const COLORS = [
   ['Les Verts', '#0A8549', W], ['Les Violets', '#7B3FF2', W], ['Les Oranges', '#FF8B1F', I],
   ['Les Roses', '#FF8FC4', I], ['Les Turquoises', '#25CFD0', I], ['Les Citrons', '#A8DB2B', I],
   ['Les Marrons', '#8A4B2A', W], ['Les Marines', '#1E2A5E', W], ['Les Gris', '#93A5C1', I],
-  ['À part', '#5C6178', W],
 ];
 
 /* ---------- État ---------- */
 // result : [{ color, ids: [] }] ou null
-let state = { players: [], teams: 2, extra: 'spread', names: {}, result: null, seq: 1 };
+let state = { players: [], teams: 2, names: {}, result: null, seq: 1 };
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+// Ancien tirage avec un groupe « À part », supprimé depuis : on repart de la liste des joueurs
+if (state.result?.some(t => !COLORS[t.color])) state.result = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
 const player = id => state.players.find(p => p.id === id);
@@ -38,12 +39,10 @@ function shuffle(list) {
 }
 function makeTeams() {
   const ids = shuffle(state.players.map(p => p.id)), k = state.teams;
-  const base = Math.floor(ids.length / k), extra = ids.length % k, spread = state.extra === 'spread';
+  const base = Math.floor(ids.length / k), extra = ids.length % k;
   // Les équipes qui reçoivent un joueur de plus sont elles aussi tirées au sort
-  const bigger = new Set(spread ? shuffle([...Array(k).keys()]).slice(0, extra) : []);
-  const teams = [...Array(k).keys()].map(c => ({ color: c, ids: ids.splice(0, base + bigger.has(c)) }));
-  if (ids.length) teams.push({ color: APART, ids });
-  return teams;
+  const bigger = new Set(shuffle([...Array(k).keys()]).slice(0, extra));
+  return [...Array(k).keys()].map(c => ({ color: c, ids: ids.splice(0, base + bigger.has(c)) }));
 }
 
 /* ---------- Boules : moteur physique (Verlet) ---------- */
@@ -99,10 +98,13 @@ function measure() {
   app.style.setProperty('--toast', (app.dataset.screen === 'setup' ? bounds.h - bounds.floor + 12 : 96) + 'px');
   resize(); wake();
 }
-function resize() {
-  const n = Math.max(balls.length, 1), swirl = mode === 'swirl';
+function radius(count) {
+  const n = Math.max(count, 1), swirl = mode === 'swirl';
   const area = swirl ? bounds.w * bounds.h * .3 : bounds.w * Math.max(60, bounds.floor - bounds.top) * .56;
-  const r = Math.max(15, Math.min(swirl ? 44 : 52, Math.sqrt(area / (n * Math.PI))));
+  return Math.max(15, Math.min(swirl ? 44 : 52, Math.sqrt(area / (n * Math.PI))));
+}
+function resize() {
+  const r = radius(balls.length);
   for (const b of balls) b.tr = r;
 }
 
@@ -142,7 +144,11 @@ function step() {
       const a = free[i]; if (a.fly) continue;
       for (let j = i + 1; j < free.length; j++) {
         const b = free[j]; if (b.fly) continue;
-        const dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r + 2, d2 = dx * dx + dy * dy;
+        const dx = b.x - a.x, min = a.r + b.r + 2;
+        let dy = b.y - a.y, d2 = dx * dx + dy * dy;
+        if (d2 >= min * min) continue;
+        // Rangée trop serrée sur le sol : la poussée est purement horizontale, il faut en faire monter une
+        if (!swirl && Math.abs(dy) < 2 && min - Math.sqrt(d2) > 3) { dy = -min * .2; d2 = dx * dx + dy * dy; }
         if (d2 >= min * min) continue;
         const d = Math.sqrt(d2) || .01, push = (min - d) / d / 2;
         a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push;
@@ -208,7 +214,7 @@ function startDraw() {
   else for (let i = 0; i < Math.max(...lanes.map(l => l.length)); i++) for (const l of lanes) if (l[i]) queue.push(l[i]);
 
   mode = 'swirl';
-  const colors = state.result.filter(t => t.color !== APART).map(t => t.color);
+  const colors = state.result.map(t => t.color);
   draw = { t: 0, mix: 2.3, next: 2.3, gap: Math.min(.36, 5.5 / queue.length), queue, left: queue.length, colors, fast: false };
   for (const b of balls) { b.hit = -Math.random() * .3; b.el.classList.remove('on'); }
   bounds.w = app.clientWidth; bounds.h = app.clientHeight;
@@ -281,9 +287,9 @@ function backToPlayers() {
 }
 function pileUp() { // reconstruit le tas, sans chute interminable
   clearBalls();
-  const cols = Math.max(3, Math.floor(bounds.w / 90));
+  const r = radius(state.players.length), cols = Math.max(1, Math.floor((bounds.w - 8) / (2 * r + 4)));
   state.players.forEach((p, i) => addBall(p,
-    (i % cols + .5 + Math.random() * .2) * bounds.w / cols, bounds.floor - 50 - Math.floor(i / cols) * 80, 40));
+    (i % cols + .5 + (Math.random() - .5) * .2) * bounds.w / cols, bounds.floor - r - Math.floor(i / cols) * 2 * r, r));
 }
 
 /* ---------- Écran joueurs ---------- */
@@ -296,13 +302,11 @@ function refresh() {
   $('empty').classList.toggle('off', n > 0);
   $('teams').textContent = k;
   $('minus').disabled = k <= 2; $('plus').disabled = k >= MAX_TEAMS;
-  document.querySelector(`[name=extra][value=${state.extra}]`).checked = true;
   $('go').disabled = n < k;
   $('summary').textContent =
     n < k ? `Il faut au moins ${k} joueurs pour ${k} équipes`
     : !extra ? `${k} équipes de ${base}`
-    : state.extra === 'spread' ? `${plural(extra, 'équipe')} de ${base + 1} et ${k - extra} de ${base}`
-    : `${k} équipes de ${base}, et ${plural(extra, 'joueur')} à part`;
+    : `${plural(extra, 'équipe')} de ${base + 1} et ${k - extra} de ${base}`;
 }
 
 function addPlayers(text) {
@@ -383,7 +387,6 @@ $('clear').addEventListener('click', () => removable(() => { state.players = [];
 for (const [id, d] of [['minus', -1], ['plus', 1]]) $(id).addEventListener('click', () => {
   state.teams = Math.max(2, Math.min(MAX_TEAMS, state.teams + d)); save(); refresh();
 });
-document.querySelectorAll('[name=extra]').forEach(r => r.addEventListener('change', () => { state.extra = r.value; save(); refresh(); }));
 
 $('go').addEventListener('click', () => {
   if (input.value.trim() && !editing) { addPlayers(input.value); input.value = ''; }

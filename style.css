@@ -85,7 +85,6 @@ h1 { font-size: 36px; line-height: 1.1; font-weight: 800; letter-spacing: -.025e
   transition: transform 380ms var(--ease-drawer);
 }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; padding: 0; min-width: 0; }
-.row + .row { margin-top: 10px; }
 .label { font-weight: 600; font-size: 18px; }
 
 .stepper { display: flex; align-items: center; width: 184px; background: var(--sky); border-radius: 16px; }
@@ -93,13 +92,6 @@ h1 { font-size: 36px; line-height: 1.1; font-weight: 800; letter-spacing: -.025e
 .stepper button:disabled { opacity: .3; }
 .stepper svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .stepper output { flex: 1; text-align: center; font-size: 25px; font-weight: 800; font-variant-numeric: tabular-nums; }
-
-.segment { display: flex; width: 184px; padding: 4px; background: var(--sky); border-radius: 16px; }
-.segment label { flex: 1; position: relative; }
-.segment input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.segment span { display: grid; place-items: center; height: 38px; border-radius: 12px; font-weight: 600; font-size: 16px; color: var(--ink-soft); transition: background-color 160ms ease, color 160ms ease; }
-.segment input:checked + span { background: var(--white); color: var(--ink); }
-.segment input:focus-visible + span { outline: 3px solid var(--ink); }
 
 .summary { min-height: 23px; margin: 14px 0; text-align: center; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
@@ -213,7 +205,8 @@ h1 { font-size: 36px; line-height: 1.1; font-weight: 800; letter-spacing: -.025e
   h1 { font-size: 28px; }
   .top { padding-top: 8px; }
   .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; align-items: center; padding-top: 12px; }
-  .row + .row, .summary { margin: 0; }
+  .summary { margin: 0; }
+  .panel .primary { grid-column: 1 / -1; }
   .primary, .secondary { height: 46px; }
   .cards { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
   .card:last-child:nth-child(odd) { grid-column: auto; }
